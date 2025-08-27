@@ -29,6 +29,7 @@ const fetchCoffeeStorePhotos = async (itemsPerPage: number) => {
         return photoURls;
     } catch (error) {
         console.error('Error retrieving cofee store photos: ', error);
+        return [];
     }
 };
 
@@ -40,9 +41,10 @@ export const fetchCoffeeStores = async (longLat: string, limit: number) => {
         
         const photos = await fetchCoffeeStorePhotos(limit) || "";
 
-        return data.features.map((result: MapboxType, index: number) => transformCoffeeData(result, photos[index]));
+        return data?.features?.map((result: MapboxType, index: number) => transformCoffeeData(result, photos[index])) || [];
     } catch (error) {
         console.error('Error while fetching coffee stores: ', error);
+        return [];
     } 
 };
 
@@ -56,12 +58,13 @@ export const fetchCoffeeStore = async (id: string) => {
 
         const photos = await fetchCoffeeStorePhotos(1) || "";
 
-        const coffeeStore = data.features.map((result: MapboxType) => 
+        const coffeeStore = data?.features?.map((result: MapboxType) => 
             transformCoffeeData(result, photos[0])
-        );
+        ) || [];
 
         return coffeeStore.length > 0 ? coffeeStore[0] : {};
     } catch (error) {
         console.error('Error fetching coffee store detail: ', error);
+        return {};
     }
 };

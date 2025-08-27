@@ -20,8 +20,6 @@ const useTrackLocation = () => {
         setLongLat(`${longitude}%2C${latitude}`);
         setIsFindingLocation(false);
         setLocationErrorMsg('');
-
-        console.log(`Latitude: ${latitude} °, Longitude: ${longitude} °`);
     }
 
     const error = () => {

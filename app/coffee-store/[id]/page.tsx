@@ -1,27 +1,54 @@
 import Link from "next/link";
 import Image from "next/image";
+import Upvote from "@/components/upvote.client";
 import { fetchCoffeeStore, fetchCoffeeStores } from "@/lib/coffee-stores";
-import { CoffeeStoreType } from "@/types";
+import { CoffeeStoreType, ServerParamsType } from "@/types";
+import { createCoffeeStore } from "@/lib/airtable";
+import { getDomain } from "@/utils/utils";
 
 const getData = async (id: string) => {
-    const store = await fetchCoffeeStore(id);
-    return store;
+    const coffeeStoreFromMapBox = await fetchCoffeeStore(id);
+    const _createCoffeeStore = await createCoffeeStore(coffeeStoreFromMapBox, id);
+   
+    const voting = _createCoffeeStore ? _createCoffeeStore[0].voting : 0;
+
+    return coffeeStoreFromMapBox 
+        ?   {
+                ...coffeeStoreFromMapBox, voting
+            } 
+        :   {};
 };
 
 export const generateStaticParams = async () => {
     const TORONTO_LONG_LAT = '-79.4189023907505%2C43.700793640261324';
     const coffeeStores = await fetchCoffeeStores(TORONTO_LONG_LAT, 6);
-    console.log("Coffee Stors: ", coffeeStores);
+
     return coffeeStores.map((store: CoffeeStoreType) => ({
         id: store.id
     }));
-}
+};
+
+export const generateMetadata = async (
+    { params }: ServerParamsType
+) => {
+    const coffeeStore = await fetchCoffeeStore(params.id);
+    const { name = '' } = coffeeStore;
+    
+    return {
+        title: name,
+        description: `${name} - Cofee Store`,
+        metadataBase: getDomain(),
+        alternates: {
+            canonical: `/coffee-stores/${params.id}`
+        }
+    }
+};
 
 const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
     const { id } = await params;
 
     const store = await getData(id);
-    const { name = '', address = '', imgUrl = '' } = store;
+    const { name = '', address = '', imgUrl = '', voting } = store;
 
     return (
         <div className="h-full pb-80">
@@ -50,6 +77,8 @@ const Page = async ({ params }: { params: Promise<{ id: string }> }) => {
                     {address && (
                         <p className="pl-2">{address}</p>
                     )}
+
+                    <Upvote voting={voting} id={id} />
                 </div>
             </div>
         </div>
