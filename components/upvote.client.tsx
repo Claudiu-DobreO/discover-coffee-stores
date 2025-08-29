@@ -25,9 +25,10 @@ const Upvote = ({ voting, id } : PropTypes) => {
             <div className="mb-6 flex">
                 <Image 
                     src="/static/icons/star.svg"
-                    width="24"
-                    height="24"
+                    width={24}
+                    height={24}
                     alt="star icon"
+                    style={{ width: "32px", height: "auto" }}
                 />
                 <p className="pl-2">{voteCount}</p>
             </div>

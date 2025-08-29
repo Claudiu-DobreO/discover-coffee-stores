@@ -22,16 +22,18 @@ const getData = async (id: string) => {
 export const generateStaticParams = async () => {
     const TORONTO_LONG_LAT = '-79.4189023907505%2C43.700793640261324';
     const coffeeStores = await fetchCoffeeStores(TORONTO_LONG_LAT, 6);
-
-    return coffeeStores.map((store: CoffeeStoreType) => ({
-        id: store.id
-    }));
+    return coffeeStores
+        .filter((store: CoffeeStoreType) => store.id.length <= 80)
+        .map((store: CoffeeStoreType) => ({
+            id: store.id
+        }));
 };
 
 export const generateMetadata = async (
-    { params }: ServerParamsType
+    { params }: { params: Promise<{ id: string }> }
 ) => {
-    const coffeeStore = await fetchCoffeeStore(params.id);
+    const { id } = await params;
+    const coffeeStore = await fetchCoffeeStore(id);
     const { name = '' } = coffeeStore;
     
     return {
@@ -39,7 +41,7 @@ export const generateMetadata = async (
         description: `${name} - Cofee Store`,
         metadataBase: getDomain(),
         alternates: {
-            canonical: `/coffee-stores/${params.id}`
+            canonical: `/coffee-stores/${id}`
         }
     }
 };

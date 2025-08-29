@@ -22,6 +22,7 @@ const fetchCoffeeStorePhotos = async (itemsPerPage: number) => {
             query: 'coffee store',
             page: 1,
             perPage: itemsPerPage || 6,
+            orientation: 'landscape',
         });
 
         const photoURls = (response?.results || []).map(photo => photo.urls.full)
